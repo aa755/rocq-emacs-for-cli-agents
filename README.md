@@ -1,5 +1,15 @@
 # rocq-emacs-for-cli-agents
 
+> [!WARNING]
+> **Deprecated:** This repository is deprecated and superseded by [**`aa755/rocq-lsp-for-cli-agents`**](https://github.com/aa755/rocq-lsp-for-cli-agents).
+>
+> **Why `rocq-lsp-for-cli-agents` is strictly better for CLI agents:**
+> - **Zero-recompile `.vo` adoption by Dune (`rocq-shim`):** Interactive Proof General sessions cannot save compiled `.vo` artifacts, so after finishing a proof you still had to recompile the entire file from scratch via `dune build` / `rocq c`. `rocq-lsp-for-cli-agents` emits verified, error-gated `.vo` + `.glob` files (`rocq-lsp-ctl save-vo`) straight into a content-addressed cache that Dune adopts in milliseconds (100×+ faster on large proofs).
+> - **No Emacs daemon or buffer-sync fragility:** Eliminates Proof General daemon setup, Emacs socket quirks, and the mandatory `save-file` precondition before shell-side edits — `rocq-lsp-ctl` reads `.v` files directly from disk and handles unchanged-file deduplication automatically.
+> - **Lazy on-demand incremental checking & side-effect-free queries:** Uses `coq-lsp` (Flèche) with `check_only_on_request: true` so `--line L` stops at your edit without evaluating broken proofs below it, and Petanque (`query --line L --before "..."`) inspects/tests tactics without mutating files or proof-buffer state.
+> - **Built-in reliability & resource guards:** Automatic `coq/trimCaches` memory trimming, hard 40 GiB RSS cap, non-blocking `status`/`stop`, and automatic wedged-worker cancellation/respawn (without risking orphaned `rocqworker` processes).
+> - **Anti-recompile watchdog (`watchdog/`):** Ships a cross-platform process-level + lifecycle-hook watchdog that detects when an agent drifts back into whole-file batch recompiles (`dune`/`make`/`rocq c`/`coqc`, native or inside Docker) and automatically warns the thread to use `rocq-lsp-ctl`.
+
 Small Emacs/Proof-General helpers for CLI agents working on Rocq/Coq proofs.
 It can connect to an existing emacs+proof-general+company-coq session and drive proofs efficiently.
 Here is a [demo](https://asciinema.org/a/vxXdoVQI3qzmscpc)
